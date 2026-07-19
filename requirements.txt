@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+
+torch
+transformers
+peft
+accelerate
+sentencepiece
+safetensors
+
+huggingface_hub
