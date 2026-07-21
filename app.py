@@ -1,17 +1,24 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from pydantic import BaseModel
+
 from predictor import ReactionPredictor
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print("Loading ChemStudio model...")
+    app.state.predictor = ReactionPredictor()
+    print("ChemStudio API Ready")
+    yield
+
 
 app = FastAPI(
     title="ChemStudio Reaction API",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan,
 )
-
-print("Loading model...")
-
-predictor = ReactionPredictor()
-
-print("API Ready")
 
 
 class PredictionRequest(BaseModel):
@@ -23,21 +30,21 @@ class PredictionRequest(BaseModel):
 def home():
     return {
         "status": "running",
-        "model": "flan-t5-mech-uspto-31k"
+        "model": "flan-t5-mech-uspto-31k",
     }
 
 
 @app.get("/health")
 def health():
     return {
-        "status": "healthy"
+        "status": "healthy",
     }
 
 
 @app.post("/predict")
 def predict(req: PredictionRequest):
 
-    prediction = predictor.predict(
+    prediction = app.state.predictor.predict(
         reactants=req.reactants,
         mechanism=req.mechanism,
     )

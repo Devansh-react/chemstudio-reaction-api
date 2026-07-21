@@ -1,11 +1,11 @@
 fastapi
 uvicorn[standard]
 
-torch
 transformers
 peft
 accelerate
 sentencepiece
 safetensors
+modal
 
 huggingface_hub
